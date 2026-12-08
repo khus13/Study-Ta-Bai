@@ -71,7 +71,7 @@ public final class QuestionDialog extends JDialog {
         }
         form.add(Ui.labeled(hint.toString(), standards));
 
-        JPanel buttons = Ui.flow(Ui.button("Save question", this::ok), Ui.button("Cancel", this::dispose));
+        JPanel buttons = Ui.flow(Ui.button("Save Question", this::ok), Ui.button("Cancel", this::dispose));
         getContentPane().add(Ui.scroll(form), BorderLayout.CENTER);
         getContentPane().add(buttons, BorderLayout.SOUTH);
         fill();

@@ -24,9 +24,9 @@ public final class FlashcardEditorDialog extends JDialog {
             @Override public void mouseClicked(java.awt.event.MouseEvent e) { if (e.getClickCount() == 2) edit(); }
         });
         JPanel side = new JPanel(new GridLayout(0, 1, 4, 4));
-        side.add(Ui.button("Add card", this::add));
-        side.add(Ui.button("Edit selected", this::edit));
-        side.add(Ui.button("Delete selected", this::delete));
+        side.add(Ui.button("Add Card", this::add));
+        side.add(Ui.button("Edit Selected", this::edit));
+        side.add(Ui.button("Delete Selected", this::delete));
         JPanel sideWrap = new JPanel(new BorderLayout());
         sideWrap.add(side, BorderLayout.NORTH);
         JPanel p = new JPanel(new BorderLayout(8, 8));
@@ -34,7 +34,7 @@ public final class FlashcardEditorDialog extends JDialog {
         p.add(Ui.labeled("Set title", title), BorderLayout.NORTH);
         p.add(Ui.scroll(list), BorderLayout.CENTER);
         p.add(sideWrap, BorderLayout.EAST);
-        p.add(Ui.flow(Ui.button("Save & close", this::saveAndClose), Ui.button("Close without saving", this::dispose)), BorderLayout.SOUTH);
+        p.add(Ui.flow(Ui.button("Save & Close", this::saveAndClose), Ui.button("Close Without Saving", this::dispose)), BorderLayout.SOUTH);
         setContentPane(p);
         reload();
         setSize(760, 520);

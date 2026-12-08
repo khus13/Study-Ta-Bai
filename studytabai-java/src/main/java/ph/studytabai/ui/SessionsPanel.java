@@ -29,6 +29,7 @@ public final class SessionsPanel extends JPanel {
     private final JCheckBox music = new JCheckBox("Background music (plays on this computer)");
     private final JTextField due = new JTextField(12);
     private final JSpinner port = new JSpinner(new SpinnerNumberModel(5050, 1024, 65535, 1));
+    { port.setEditor(new JSpinner.NumberEditor(port, "#")); }
 
     // console
     private final JPanel console = new JPanel(new BorderLayout(8, 8));
@@ -42,7 +43,7 @@ public final class SessionsPanel extends JPanel {
     private final JTextArea reactionFeed = Ui.textArea(6, 20);
     private final JButton startBtn = Ui.button("▶ Start", this::start);
     private final JButton pauseBtn = Ui.button("⏸ Pause", this::togglePause);
-    private final JButton nextBtn = Ui.button("⏭ Next / skip", this::next);
+    private final JButton nextBtn = Ui.button("⏭ Next / Skip", this::next);
     private final JButton endBtn = Ui.button("■ End", this::end);
 
     private GameServer server;
@@ -71,18 +72,18 @@ public final class SessionsPanel extends JPanel {
         JPanel p = new JPanel(new BorderLayout());
         JPanel form = new JPanel(new GridLayout(0, 1, 6, 6));
         form.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        form.add(Ui.heading("Run a session"));
+        form.add(Ui.heading("Run a Session"));
         form.add(Ui.labeled("Activity", activity));
         form.add(Ui.labeled("Mode", mode));
         form.add(Ui.labeled("Scoring (game mode)", scoring));
         form.add(Ui.flow(reactions, music));
         form.add(Ui.labeled("Due date for homework (yyyy-mm-dd, optional)", due));
-        form.add(Ui.labeled("Network port (students need this number)", port));
-        form.add(Ui.flow(Ui.button("Host session", this::host)));
+        form.add(Ui.labeled("Invitation Code (students need this number)", port));
+        form.add(Ui.flow(Ui.button("Host Session", this::host)));
         JTextArea note = Ui.textArea(3, 40);
         note.setEditable(false);
-        note.setText("Students join over the same Wi-Fi/network: they open Study Ta Bai, choose \"I'm a student\", and enter this "
-                + "computer's address, the port, the join code, and a nickname. Flashcard sets can only be assigned as self-paced homework.");
+        note.setText("Students join over the same Wi-Fi/network: they open Study Ta Bai, choose \"I'm a Student\", and enter this "
+                + "computer's address, the invitation code, the join code, and a nickname. Flashcard sets can only be assigned as self-paced homework.");
         form.add(note);
         p.add(form, BorderLayout.NORTH);
         activity.setRenderer(new DefaultListCellRenderer() {
@@ -110,7 +111,7 @@ public final class SessionsPanel extends JPanel {
         JPanel top = new JPanel(new BorderLayout());
         top.add(codeLabel, BorderLayout.NORTH);
         top.add(Ui.scroll(howTo), BorderLayout.CENTER);
-        top.add(Ui.flow(Ui.button("Copy join info", this::copyInfo)), BorderLayout.SOUTH);
+        top.add(Ui.flow(Ui.button("Copy Join Info", this::copyInfo)), BorderLayout.SOUTH);
         JPanel center = new JPanel(new BorderLayout(4, 4));
         center.add(status, BorderLayout.NORTH);
         center.add(Ui.scroll(playersTable), BorderLayout.CENTER);
@@ -119,7 +120,7 @@ public final class SessionsPanel extends JPanel {
         right.add(Ui.scroll(reactionFeed), BorderLayout.CENTER);
         right.setPreferredSize(new Dimension(240, 200));
         JPanel controls = Ui.flow(startBtn, pauseBtn, nextBtn, endBtn, Ui.button("♿ Accommodations…", this::accommodations),
-                Ui.button("Close & back", this::closeConsole));
+                Ui.button("Close & Back", this::closeConsole));
         console.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
         console.add(top, BorderLayout.NORTH);
         console.add(center, BorderLayout.CENTER);
@@ -179,8 +180,8 @@ public final class SessionsPanel extends JPanel {
     private void showConsole() {
         boolean live = session instanceof LiveSession;
         codeLabel.setText("Join code:  " + session.getJoinCode());
-        howTo.setText("Students: open Study Ta Bai → \"I'm a student\" → enter\n   Host: " + GameServer.guessHostAddress()
-                + "     Port: " + server.getPort() + "     Code: " + session.getJoinCode() + "\n"
+        howTo.setText("Students: open Study Ta Bai → \"I'm a Student\" → enter\n   Host: " + GameServer.guessHostAddress()
+                + "     Invitation Code: " + server.getPort() + "     Join Code: " + session.getJoinCode() + "\n"
                 + (live ? "Press Start when everyone has joined." : "The activity is open now" + (session instanceof SelfPacedSession sp && sp.getDueAt() != null ? " until " + sp.getDueAt() : "") + "."));
         startBtn.setVisible(live);
         pauseBtn.setVisible(live);
@@ -262,7 +263,7 @@ public final class SessionsPanel extends JPanel {
 
     private void copyInfo() {
         Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(
-                "Host: " + GameServer.guessHostAddress() + "  Port: " + server.getPort() + "  Code: " + session.getJoinCode()), null);
+                "Host: " + GameServer.guessHostAddress() + "  Invitation Code: " + server.getPort() + "  Join Code: " + session.getJoinCode()), null);
     }
 
     private void accommodations() {

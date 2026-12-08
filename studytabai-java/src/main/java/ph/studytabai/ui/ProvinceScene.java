@@ -221,9 +221,9 @@ public class ProvinceScene extends JPanel {
         float fs = (float) (bh * 0.56);
         Font f = Fonts.display(fs);
         float wS = Fonts.width("STUDY ", f), wT = Fonts.width("TA ", f), wB = Fonts.width("BAI", f);
-        float total = wS + wT + wB, maxW = (float) (bw * 0.80);
+        float total = wS + wT + wB, maxW = (float) (bw * 0.66);
         if (total > maxW) { f = f.deriveFont(fs * maxW / total); wS = Fonts.width("STUDY ", f); wT = Fonts.width("TA ", f); wB = Fonts.width("BAI", f); total = wS + wT + wB; }
-        float x0 = (float) (bx + (bw - total) / 2), base = (float) (by + bh * 0.60);
+        float x0 = (float) (bx + (bw - total) / 2), base = (float) (by + bh * 0.56);
         Color ink = new Color(0x3A2210);
         Palette.outlineText(g, "STUDY ", f, x0, base, new Color(0xFFF3D2), ink, 2.4f);
         Palette.outlineText(g, "TA ", f, x0 + wS, base, new Color(0xFFD24A), ink, 2.4f);
@@ -231,17 +231,27 @@ public class ProvinceScene extends JPanel {
         Font sf = Fonts.sign((float) (bh * 0.15));
         String tag = "MAG-ARAL TAYO!   •   LEARN • PLAY • GROW";
         g.setColor(new Color(0xFFE9B0));
-        Fonts.draw(g, tag, sf, (float) (bx + bw / 2 - Fonts.width(tag, sf) / 2), (float) (by + bh * 0.88));
+        Fonts.draw(g, tag, sf, (float) (bx + bw / 2 - Fonts.width(tag, sf) / 2), (float) (by + bh * 0.82));
         // salakot at both ends of the board
-        Art.salakot(g, bx + bw * 0.045, by + bh * 0.52, bh * 0.34);
-        Art.salakot(g, bx + bw * 0.955, by + bh * 0.52, bh * 0.34);
+        Art.salakot(g, bx + bw * 0.075, by + bh * 0.50, bh * 0.30);
+        Art.salakot(g, bx + bw * 0.925, by + bh * 0.50, bh * 0.30);
     }
 
     private void brand(Graphics2D g, int W, int H) {
-        double bh = H * 0.62, by = H * 0.06;
-        Font f = Fonts.display((float) (H * 0.42));
+        // measure at a reference size, then scale so the block fills the plank with equal padding on every side
+        double bh = H * 0.72, by = H * 0.05, pad = bh * 0.18;
+        double refSize = H * 0.42;
+        java.awt.font.FontRenderContext frc = g.getFontRenderContext();
+        Font f0 = Fonts.display((float) refSize), s0 = Fonts.sign((float) (refSize * 0.27));
+        double cap0 = f0.createGlyphVector(frc, "STUDY").getVisualBounds().getHeight();
+        double tcap0 = s0.createGlyphVector(frc, "MAG-ARAL TAYO!").getVisualBounds().getHeight();
+        double gap0 = cap0 * 0.16, block0 = cap0 + gap0 + tcap0;
+        double k = (bh - 2 * pad) / block0;
+        Font f = Fonts.display((float) (refSize * k)), sf = Fonts.sign((float) (refSize * 0.27 * k));
+        double cap = cap0 * k, tcap = tcap0 * k, gap = gap0 * k;
         float tw = Fonts.width("STUDY TA BAI", f);
-        double bw = tw + H * 1.0, bx = H * 0.12;
+        double r = (bh - 2 * pad) * 0.62, hatGap = pad * 0.9, padX = pad * 1.3;
+        double bw = padX * 2 + 2 * r + hatGap + tw, bx = H * 0.12;
         g.setColor(Palette.alpha(Palette.WOOD_DARK, 70));
         g.fill(new RoundRectangle2D.Double(bx + 3, by + 5, bw, bh, 14, 14));
         g.setPaint(new GradientPaint(0, (float) by, new Color(0xB67F47), 0, (float) (by + bh), new Color(0x93602F)));
@@ -252,16 +262,17 @@ public class ProvinceScene extends JPanel {
         g.setColor(Palette.alpha(Palette.WOOD_DARK, 70));
         g.setStroke(new BasicStroke(1f));
         for (int i = 1; i < 3; i++) g.draw(new Line2D.Double(bx + 6, by + bh * i / 3, bx + bw - 6, by + bh * i / 3));
-        Art.salakot(g, bx + H * 0.30, by + bh * 0.62, H * 0.27);
-        float x = (float) (bx + H * 0.64), base = (float) (by + bh * 0.62);
+        double mid = by + bh / 2;
+        Art.salakot(g, bx + padX + r, mid + r * 0.22, r);
+        float x = (float) (bx + padX + 2 * r + hatGap);
+        float base = (float) (by + pad + cap);
         Color ink = new Color(0x3A2210);
         Palette.outlineText(g, "STUDY ", f, x, base, new Color(0xFFF3D2), ink, Math.max(1.4f, H * 0.014f));
         float w1 = Fonts.width("STUDY ", f), w2 = Fonts.width("TA ", f);
         Palette.outlineText(g, "TA ", f, x + w1, base, new Color(0xFFD24A), ink, Math.max(1.4f, H * 0.014f));
         Palette.outlineText(g, "BAI", f, x + w1 + w2, base, new Color(0xCFF08A), ink, Math.max(1.4f, H * 0.014f));
-        Font sf = Fonts.sign((float) (H * 0.115));
         g.setColor(new Color(0xFFE9B0));
-        Fonts.draw(g, "MAG-ARAL TAYO!", sf, x + 2, (float) (by + bh * 0.92));
+        Fonts.draw(g, "MAG-ARAL TAYO!", sf, x + 2, (float) (base + gap + tcap));
     }
 
     // ------------------------------------------------------------------ moving layer
@@ -318,32 +329,16 @@ public class ProvinceScene extends JPanel {
         if (full) {
             double s = H * 0.125;
             Color[] shirts = {new Color(0x8FA8B8), new Color(0xC9784A), new Color(0xE6D8B0), new Color(0x6F9E6A), new Color(0xB86C7A)};
-            double[][] pos = {{0.045, 0.835}, {0.105, 0.795}, {0.175, 0.855}, {0.245, 0.80}, {0.575, 0.80}, {0.645, 0.855}};
+            // {x, y, pose, dir}: planting stays low in the paddy, the others stand on the dikes
+            double[][] pos = {{0.045, 0.835, Art.WAVE, 1}, {0.105, 0.795, Art.PLANT, -1}, {0.175, 0.855, Art.HOE, 1},
+                    {0.245, 0.80, Art.CARRY, -1}, {0.575, 0.80, Art.SICKLE, 1}, {0.645, 0.855, Art.REST, -1}};
             for (int i = 0; i < pos.length; i++)
-                Art.farmerPlanting(g, W * pos[i][0], H * pos[i][1], s * (0.9 + 0.1 * (i % 3)), t, i * 1.3, i % 2 == 0 ? 1 : -1, shirts[i % shirts.length]);
+                Art.farmer(g, W * pos[i][0], H * pos[i][1], s * (0.9 + 0.1 * (i % 3)), t, i * 1.3, (int) pos[i][3], shirts[i % shirts.length], (int) pos[i][2]);
         } else {
             double s = H * 0.40;
-            Art.farmerPlanting(g, W * 0.12, H * 0.97, s, t, 0.4, 1, new Color(0xC9784A));
-            Art.farmerPlanting(g, W * 0.32, H * 0.93, s * 0.9, t, 2.1, -1, new Color(0x8FA8B8));
-            Art.farmerPlanting(g, W * 0.62, H * 0.96, s * 0.9, t, 3.3, 1, new Color(0xE6D8B0));
-        }
-
-        // butterflies / drifting sampaguita petals
-        if (full) {
-            for (int i = 0; i < 3; i++) {
-                double bx2 = W * (0.10 + 0.08 * i) + Math.sin(t * 0.7 + i * 2) * 40, by2 = H * (0.66 + 0.05 * i) + Math.sin(t * 1.3 + i) * 16;
-                Art.butterfly(g, bx2, by2, H * 0.014, t + i, i == 1 ? new Color(0xFFD24A) : new Color(0xFFFFFF));
-            }
-            for (int i = 0; i < 16; i++) {
-                double v = 14 + (i * 7) % 12, off = (i * 331.0) % (H + 20);
-                double y = ((t * v + off) % (H + 20)) - 10;
-                double x = ((i * 449.0) % W) + Math.sin(t * 0.8 + i) * 22;
-                g.setColor(new Color(255, 255, 250, 200));
-                AffineTransform k = g.getTransform();
-                g.rotate(t * 0.8 + i, x, y);
-                g.fill(new Ellipse2D.Double(x - 3, y - 1.6, 6, 3.2));
-                g.setTransform(k);
-            }
+            Art.farmer(g, W * 0.12, H * 0.97, s, t, 0.4, 1, new Color(0xC9784A), Art.HOE);
+            Art.farmer(g, W * 0.32, H * 0.93, s * 0.9, t, 2.1, -1, new Color(0x8FA8B8), Art.WAVE);
+            Art.farmer(g, W * 0.62, H * 0.96, s * 0.9, t, 3.3, 1, new Color(0xE6D8B0), Art.PLANT);
         }
 
         // fiesta banderitas

@@ -75,8 +75,8 @@ public final class MainFrame extends JFrame {
         JLabel sub = new JLabel("Quizzes, flashcards, and live games for the whole class", SwingConstants.CENTER);
         sub.setFont(sub.getFont().deriveFont(sub.getFont().getSize2D() * 1.05f));
         sub.setForeground(Theme.isHighContrast() ? Color.WHITE : Palette.TEXT);
-        JButton teacher = Ui.button("I'm a teacher", this::showLogin);
-        JButton student = Ui.button("I'm a student (no account needed)", this::showStudent);
+        JButton teacher = Ui.button("I'm a Teacher", this::showLogin);
+        JButton student = Ui.button("I'm a Student (No Account Needed)", this::showStudent);
         teacher.setMnemonic(KeyEvent.VK_T);
         student.setMnemonic(KeyEvent.VK_S);
         teacher.setFont(teacher.getFont().deriveFont(teacher.getFont().getSize2D() * 1.25f));

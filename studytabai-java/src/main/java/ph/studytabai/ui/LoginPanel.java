@@ -20,7 +20,7 @@ public final class LoginPanel extends ProvinceScene {
         msg.getAccessibleContext().setAccessibleName("Status message");
 
         JPanel nameRow = Ui.labeled("Display name (for new accounts)", name);
-        form.add(Ui.heading("Teacher login"));
+        form.add(Ui.heading("Teacher Login"));
         form.add(Ui.labeled("Email", email));
         form.add(Ui.labeled("Password (at least 8 characters)", pw));
         form.add(nameRow);
@@ -47,8 +47,8 @@ public final class LoginPanel extends ProvinceScene {
                 msg.setForeground(Theme.feedbackColor(false));
             }
         };
-        JButton loginBtn = Ui.button("Log in", login);
-        JButton regBtn = Ui.button("Create account", register);
+        JButton loginBtn = Ui.button("Log In", login);
+        JButton regBtn = Ui.button("Create Account", register);
         JButton back = Ui.button("Back", () -> frame.showRole());
         pw.addActionListener(e -> login.run());
         form.add(msg);

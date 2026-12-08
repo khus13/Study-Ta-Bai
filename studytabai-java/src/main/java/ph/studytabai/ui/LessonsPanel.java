@@ -16,8 +16,10 @@ import java.util.Comparator;
 public final class LessonsPanel extends JPanel {
     private final AppContext ctx;
     private final Teacher teacher;
-    private final DefaultListModel<Document> model = new DefaultListModel<>();
-    private final JList<Document> list = new JList<>(model);
+    private final ShelfPanel<Document> shelf = new ShelfPanel<>(
+            Document::getTitle,
+            d -> ActivitiesPanel.count(d.getText() == null || d.getText().isBlank() ? 0 : d.getText().trim().split("\\s+").length, "word"),
+            d -> "Lesson", 1, "No lessons yet!\nUse Upload Lesson on the counter.");
     private final JTextField title = new JTextField(30);
     private final JTextArea text = Ui.textArea(20, 60);
 
@@ -27,19 +29,18 @@ public final class LessonsPanel extends JPanel {
         this.teacher = teacher;
         setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-        Ui.name(list, "Your lessons");
-        list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        list.addListSelectionListener(e -> { if (!e.getValueIsAdjusting()) showSelected(); });
+        shelf.keyBy(Document::getId);
+        shelf.onSelect(d -> showSelected());
         JPanel left = new JPanel(new BorderLayout(4, 4));
         left.add(Ui.heading("Lessons"), BorderLayout.NORTH);
-        left.add(Ui.scroll(list), BorderLayout.CENTER);
-        left.add(Ui.flow(Ui.button("Upload lesson…", this::upload), Ui.button("Delete", this::delete)), BorderLayout.SOUTH);
-        left.setPreferredSize(new Dimension(300, 400));
+        left.add(shelf, BorderLayout.CENTER);
+        shelf.counter(Ui.button("Upload Lesson…", this::upload), Ui.button("Delete", this::delete));
+        left.setPreferredSize(new Dimension(380, 400));
 
         JPanel right = new JPanel(new BorderLayout(4, 4));
         right.add(Ui.labeled("Title", title), BorderLayout.NORTH);
         right.add(Ui.scroll(Ui.name(text, "Extracted lesson text (editable)")), BorderLayout.CENTER);
-        right.add(Ui.flow(Ui.button("Save changes", this::save),
+        right.add(Ui.flow(Ui.button("Save Changes", this::save),
                 new JLabel("Tip: fix any extraction mistakes here before generating quizzes.")), BorderLayout.SOUTH);
 
         add(left, BorderLayout.WEST);
@@ -48,14 +49,13 @@ public final class LessonsPanel extends JPanel {
     }
 
     private void reload() {
-        model.clear();
-        ctx.documents.find(d -> d.getTeacherId().equals(teacher.getId())).stream()
-                .sorted(Comparator.comparing(Document::getCreatedAt).reversed()).forEach(model::addElement);
+        shelf.setItems(ctx.documents.find(d -> d.getTeacherId().equals(teacher.getId())).stream()
+                .sorted(Comparator.comparing(Document::getCreatedAt).reversed()).toList());
         showSelected();
     }
 
     private void showSelected() {
-        Document d = list.getSelectedValue();
+        Document d = shelf.getSelected();
         title.setText(d == null ? "" : d.getTitle());
         text.setText(d == null ? "" : d.getText());
         text.setCaretPosition(0);
@@ -74,18 +74,18 @@ public final class LessonsPanel extends JPanel {
         }, doc -> {
             ctx.documents.save(doc);
             reload();
-            list.setSelectedValue(doc, true);
+            shelf.setSelected(doc);
         });
     }
 
     private void save() {
-        Document d = list.getSelectedValue();
+        Document d = shelf.getSelected();
         if (d == null) { Ui.error(this, "Select a lesson first."); return; }
         try {
             d.setTitle(title.getText());
             d.setText(text.getText());
             ctx.documents.save(d);
-            list.repaint();
+            shelf.repaint();
             Ui.info(this, "Saved.");
         } catch (IllegalArgumentException e) {
             Ui.error(this, e.getMessage());
@@ -93,7 +93,7 @@ public final class LessonsPanel extends JPanel {
     }
 
     private void delete() {
-        Document d = list.getSelectedValue();
+        Document d = shelf.getSelected();
         if (d == null || !Ui.confirm(this, "Delete \"" + d.getTitle() + "\"?")) return;
         ctx.documents.delete(d.getId());
         reload();

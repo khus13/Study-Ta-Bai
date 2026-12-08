@@ -50,8 +50,8 @@ public final class ReportsPanel extends JPanel {
         left.setPreferredSize(new Dimension(340, 300));
 
         view.setLayout(new BoxLayout(view, BoxLayout.Y_AXIS));
-        JPanel bar = Ui.flow(Ui.button("Class report", this::showClass), new JLabel("Student:"), Ui.name(students, "Choose a student"),
-                Ui.button("Student report", this::showStudent), Ui.button("Export CSV", () -> export(new CsvExporter())),
+        JPanel bar = Ui.flow(Ui.button("Class Report", this::showClass), new JLabel("Student:"), Ui.name(students, "Choose a student"),
+                Ui.button("Student Report", this::showStudent), Ui.button("Export CSV", () -> export(new CsvExporter())),
                 Ui.button("Export PDF", () -> export(new PdfExporter())));
         add(left, BorderLayout.WEST);
         add(Ui.scroll(view), BorderLayout.CENTER);

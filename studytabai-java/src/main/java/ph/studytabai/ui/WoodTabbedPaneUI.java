@@ -24,21 +24,14 @@ public class WoodTabbedPaneUI extends BasicTabbedPaneUI {
     @Override protected int getTabLabelShiftY(int p, int i, boolean sel) { return 0; }
     @Override protected void paintFocusIndicator(Graphics g, int p, Rectangle[] r, int i, Rectangle ir, Rectangle tr, boolean sel) { }
 
-    private static Path2D plate(int x, int y, int w, int h) {
-        double s = h * 0.28;
-        Path2D p = new Path2D.Double();
-        p.moveTo(x + s, y);
-        p.lineTo(x + w, y);
-        p.lineTo(x + w - s, y + h);
-        p.lineTo(x, y + h);
-        p.closePath();
-        return p;
+    private static Shape plate(int x, int y, int w, int h) {
+        return new java.awt.geom.RoundRectangle2D.Double(x, y, w, h + 8, 8, 8);
     }
 
     @Override protected void paintTabBackground(Graphics g0, int tp, int i, int x, int y, int w, int h, boolean sel) {
         Graphics2D g = (Graphics2D) g0.create();
         Palette.aa(g);
-        Path2D p = plate(x + 2, y + 2, w - 5, h - 2);
+        Shape p = plate(x + 2, y + 2, w - 5, h - 2);
         if (Theme.isHighContrast()) {
             g.setColor(sel ? Color.YELLOW : Color.BLACK);
             g.fill(p);

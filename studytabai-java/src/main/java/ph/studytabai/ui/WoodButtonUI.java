@@ -48,13 +48,7 @@ public class WoodButtonUI extends BasicButtonUI {
         boolean hot = on && (m.isRollover() || m.isArmed() || m.isPressed() || b.hasFocus());
         boolean press = on && m.isArmed() && m.isPressed();
         int x = PAD, y = PAD, w = c.getWidth() - PAD * 2 - 1, h = c.getHeight() - PAD * 2 - 1 - (press ? 0 : 0);
-        double slant = h * 0.22;
-        Path2D shape = new Path2D.Double();
-        shape.moveTo(x + slant, y);
-        shape.lineTo(x + w, y);
-        shape.lineTo(x + w - slant, y + h);
-        shape.lineTo(x, y + h);
-        shape.closePath();
+        Shape shape = new java.awt.geom.RoundRectangle2D.Double(x, y, w, h, 8, 8);
 
         Color textColor, textShadow = null;
         if (hc) {

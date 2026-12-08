@@ -484,6 +484,101 @@ final class Art {
         salakot(g, hx, hy - s * 0.04, s * 0.27);
     }
 
+    /** Pose ids for {@link #farmer}. */
+    static final int PLANT = 0, WAVE = 1, HOE = 2, SICKLE = 3, CARRY = 4, REST = 5, POSES = 6;
+
+    private static void limb(Graphics2D g, Color c, double w, double x1, double y1, double x2, double y2) {
+        g.setColor(c);
+        g.setStroke(new BasicStroke((float) w, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(new Line2D.Double(x1, y1, x2, y2));
+    }
+
+    /**
+     * A farmer in one of several poses (planting, waving, hoeing, cutting rice with a sickle, carrying baskets on a
+     * pole, resting on a hoe). {@code s} is body height, {@code dir} is +1 to face right, -1 to face left.
+     */
+    static void farmer(Graphics2D g, double x, double y, double s, double t, double phase, int dir, Color shirt, int pose) {
+        if (pose == PLANT) { farmerPlanting(g, x, y, s, t, phase, dir, shirt); return; }
+        double a = t * 1.8 + phase, sw = Math.sin(a);
+        Color pants = new Color(0x4B6C8F);
+        double hipY = y - s * 0.44, shY = y - s * 0.76, hipX = x, shX = x;
+        double lean = 0, bob = 0;
+        if (pose == SICKLE) { lean = 0.30 + 0.05 * sw; shY = y - s * 0.66; }
+        if (pose == CARRY) bob = Math.abs(Math.sin(a * 1.2)) * s * 0.03;
+        if (pose == HOE) lean = 0.10;
+        shX = x + dir * lean * s;
+        shY -= bob; hipY -= bob * 0.5;
+        // legs
+        double sp = pose == CARRY ? Math.sin(a * 1.2) * s * 0.12 : (pose == SICKLE ? s * 0.12 : s * 0.07);
+        limb(g, pants, s * 0.11, hipX, hipY, x - sp, y - s * 0.03);
+        limb(g, pants, s * 0.11, hipX, hipY, x + sp + (pose == SICKLE ? dir * s * 0.06 : 0), y - s * 0.03);
+        g.setColor(SKIN_DARK);
+        g.fill(new Ellipse2D.Double(x - sp - s * 0.06, y - s * 0.06, s * 0.13, s * 0.06));
+        g.fill(new Ellipse2D.Double(x + sp - s * 0.06 + (pose == SICKLE ? dir * s * 0.06 : 0), y - s * 0.06, s * 0.13, s * 0.06));
+        // torso
+        limb(g, shirt, s * 0.23, hipX, hipY, shX, shY);
+        double ax = shX, ay = shY + s * 0.03;
+        switch (pose) {
+            case WAVE -> {
+                limb(g, SKIN, s * 0.065, ax, ay, ax - dir * s * 0.13, hipY - s * 0.03);                       // resting arm
+                double hx = ax + dir * s * 0.16 + sw * s * 0.07, hy = shY - s * 0.30;                          // waving arm
+                limb(g, SKIN, s * 0.065, ax, ay, hx, hy);
+                g.setColor(SKIN);
+                g.fill(new Ellipse2D.Double(hx - s * 0.04, hy - s * 0.04, s * 0.08, s * 0.08));
+            }
+            case HOE -> {
+                double sw2 = Math.sin(a * 0.9), up = (sw2 + 1) / 2;                                            // 0 = down, 1 = raised
+                double hx = ax + dir * s * (0.12 + 0.12 * (1 - up)), hy = shY - s * (0.30 * up) + s * 0.10 * (1 - up);
+                double tipX = hx + dir * s * (0.14 + 0.20 * (1 - up)), tipY = hy + s * (0.30 - 0.18 * up) + s * 0.30 * (1 - up);
+                limb(g, new Color(0x7A5230), s * 0.04, hx - dir * s * 0.10, hy - s * (0.22 * up), tipX, Math.min(tipY, y - s * 0.02));
+                limb(g, new Color(0x5C5C5C), s * 0.07, tipX, Math.min(tipY, y - s * 0.02), tipX + dir * s * 0.09, Math.min(tipY, y - s * 0.02));
+                limb(g, SKIN, s * 0.065, ax, ay, hx, hy);
+            }
+            case SICKLE -> {
+                double hx = ax + dir * s * 0.20, hy = y - s * 0.26 + sw * s * 0.08;
+                limb(g, SKIN, s * 0.065, ax, ay, hx, hy);
+                g.setColor(new Color(0x9AA3A8));
+                g.setStroke(new BasicStroke((float) (s * 0.03), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g.draw(new Arc2D.Double(hx - s * 0.08 + (dir > 0 ? s * 0.03 : -s * 0.03), hy - s * 0.10, s * 0.16, s * 0.16, dir > 0 ? 200 : -20, 150 * dir, Arc2D.OPEN));
+                // cut rice stalks in a bundle
+                g.setColor(new Color(0xD9B84A));
+                g.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                for (int i = -2; i <= 2; i++) g.draw(new Line2D.Double(hx + dir * s * 0.15 + i * s * 0.015, y - s * 0.03, hx + dir * s * (0.17 + 0.02 * i), y - s * 0.30));
+                limb(g, SKIN, s * 0.06, ax, ay, hx - dir * s * 0.02, y - s * 0.22);
+            }
+            case CARRY -> {
+                // bamboo pole across the shoulders, a basket at each end
+                double px = shX, py = shY - s * 0.04, half = s * 0.46, ty = py + sw * s * 0.015;
+                limb(g, new Color(0x9B7B3F), s * 0.035, px - half, ty, px + half, ty);
+                for (int e : new int[]{-1, 1}) {
+                    double ex = px + e * half, ey = ty + s * 0.20 + Math.sin(a * 1.2 + e) * s * 0.012;
+                    g.setColor(new Color(0x6E5A33));
+                    g.setStroke(new BasicStroke(1f));
+                    g.draw(new Line2D.Double(ex, ty, ex - s * 0.07, ey));
+                    g.draw(new Line2D.Double(ex, ty, ex + s * 0.07, ey));
+                    g.setColor(new Color(0xB98B4A));
+                    g.fill(new Arc2D.Double(ex - s * 0.09, ey - s * 0.08, s * 0.18, s * 0.16, 180, 180, Arc2D.CHORD));
+                    g.setColor(e < 0 ? new Color(0xE08A2E) : new Color(0x6FB04A));                               // mangoes / greens
+                    g.fill(new Ellipse2D.Double(ex - s * 0.06, ey - s * 0.11, s * 0.06, s * 0.06));
+                    g.fill(new Ellipse2D.Double(ex, ey - s * 0.115, s * 0.06, s * 0.06));
+                }
+                limb(g, SKIN, s * 0.06, ax, ay, px + dir * s * 0.20, ty);
+            }
+            default -> {   // REST: leaning on a hoe, wiping brow
+                double hx = ax + dir * s * 0.18, hy = hipY - s * 0.02;
+                limb(g, new Color(0x7A5230), s * 0.04, hx + dir * s * 0.02, y - s * 0.02, hx - dir * s * 0.02, shY - s * 0.20);
+                limb(g, SKIN, s * 0.065, ax, ay, hx, hy);
+                double bx2 = ax - dir * s * 0.05, by2 = shY - s * 0.20 + Math.max(0, sw) * s * 0.02;
+                limb(g, SKIN, s * 0.06, ax - dir * s * 0.03, ay, bx2 - dir * s * 0.05, by2);
+            }
+        }
+        // head + salakot
+        double hdx = shX + dir * s * 0.03, hdy = shY - s * 0.14;
+        g.setColor(SKIN);
+        g.fill(new Ellipse2D.Double(hdx - s * 0.09, hdy - s * 0.09, s * 0.18, s * 0.18));
+        salakot(g, hdx, hdy - s * 0.03, s * 0.28);
+    }
+
     /** Standing / walking farmer (used beside the cart). */
     static void farmerStanding(Graphics2D g, double x, double y, double s, double stride, int dir, Color shirt) {
         g.setColor(new Color(0x4B6C8F));

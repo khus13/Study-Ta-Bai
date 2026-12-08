@@ -33,6 +33,7 @@ public final class StudentPanel extends JPanel {
     // join form
     private final JTextField host = new JTextField("127.0.0.1", 16);
     private final JSpinner port = new JSpinner(new SpinnerNumberModel(5050, 1, 65535, 1));
+    { port.setEditor(new JSpinner.NumberEditor(port, "#")); }
     private final JTextField code = new JTextField(8);
     private final JTextField nickname = new JTextField(16);
     private final JCheckBox saveProgress = new JCheckBox("Save my progress on this computer");
@@ -49,8 +50,8 @@ public final class StudentPanel extends JPanel {
     private final JTextArea promptArea = Ui.textArea(4, 40);
     private final JPanel optionsPanel = new JPanel(new GridLayout(0, 1, 6, 6));
     private final JTextField shortAnswer = new JTextField(24);
-    private final JButton shortSubmit = Ui.button("Submit answer", this::submitShort);
-    private final JButton readAloud = Ui.button("🔊 Read aloud", this::readCurrent);
+    private final JButton shortSubmit = Ui.button("Submit Answer", this::submitShort);
+    private final JButton readAloud = Ui.button("🔊 Read Aloud", this::readCurrent);
     private final JLabel feedback = new JLabel(" ");
     private final JTextArea feedbackDetail = Ui.textArea(3, 40);
     private final JButton nextBtn = Ui.button("Next ▶", this::nextSelfPaced);
@@ -101,16 +102,16 @@ public final class StudentPanel extends JPanel {
         p.setLayout(new GridBagLayout());
         WoodCard form = new WoodCard(new GridLayout(0, 1, 6, 6));
         form.setPreferredSize(new Dimension(540, 520));
-        form.add(Ui.heading("Join a session"));
+        form.add(Ui.heading("Join a Session"));
         form.add(Ui.labeled("Teacher's computer address (host)", host));
-        form.add(Ui.labeled("Port", port));
+        form.add(Ui.labeled("Invitation Code", port));
         form.add(Ui.labeled("Join code", code));
         form.add(Ui.labeled("Nickname (no real name needed)", nickname));
         saveProgress.setOpaque(false);
         form.add(saveProgress);
         form.add(joinStatus);
         JButton join = Ui.button("Join", this::joinFromForm);
-        form.add(Ui.flow(join, Ui.button("My history", this::showHistory), Ui.button("Back", () -> frame.showRole())));
+        form.add(Ui.flow(join, Ui.button("My History", this::showHistory), Ui.button("Back", () -> frame.showRole())));
         nickname.addActionListener(e -> joinFromForm());
         code.addActionListener(e -> nickname.requestFocusInWindow());
         p.add(form);
@@ -138,7 +139,7 @@ public final class StudentPanel extends JPanel {
         });
         client = c;
         Ui.background(this, () -> { c.connect(joinCode.trim(), nick.trim(), null, null); return Boolean.TRUE; }, ok -> { },
-                ex -> { client = null; setJoinStatus("Could not connect. Check the host, port and that your teacher has started the session."); });
+                ex -> { client = null; setJoinStatus("Could not connect. Check the host, the invitation code and that your teacher has started the session."); });
     }
 
     private void setJoinStatus(String s) {
@@ -152,7 +153,7 @@ public final class StudentPanel extends JPanel {
         p.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
         JPanel header = new JPanel(new BorderLayout());
         header.add(titleLabel, BorderLayout.WEST);
-        header.add(Ui.flow(stateLabel, timerLabel, scoreLabel, Ui.button("Leave", this::leave)), BorderLayout.EAST);
+        header.add(Ui.flow(stateLabel, timerLabel, scoreLabel, Ui.button("LEAVE", this::leave)), BorderLayout.EAST);
         timerLabel.getAccessibleContext().setAccessibleName("Time remaining");
         scoreLabel.getAccessibleContext().setAccessibleName("Your score");
 
@@ -188,7 +189,7 @@ public final class StudentPanel extends JPanel {
 
         endText.setEditable(false);
         JPanel ended = new JPanel(new BorderLayout(8, 8));
-        ended.add(Ui.heading("🎉 All done!"), BorderLayout.NORTH);
+        ended.add(Ui.heading("🎉 All Done!"), BorderLayout.NORTH);
         ended.add(Ui.scroll(endText), BorderLayout.CENTER);
 
         cardText.setFont(cardText.getFont().deriveFont(Font.BOLD, cardText.getFont().getSize2D() * 2f));
@@ -557,7 +558,7 @@ public final class StudentPanel extends JPanel {
         if (rows.isEmpty()) { Ui.info(this, "No saved progress yet. Tick \"Save my progress on this computer\" before joining."); return; }
         JScrollPane sp = Ui.scroll(Ui.table(List.of("When", "Nickname", "Activity", "Correct", "Points"), rows));
         sp.setPreferredSize(new Dimension(640, 300));
-        JOptionPane.showMessageDialog(this, sp, "My history", JOptionPane.PLAIN_MESSAGE);
+        JOptionPane.showMessageDialog(this, sp, "My History", JOptionPane.PLAIN_MESSAGE);
     }
 
     private void leave() {

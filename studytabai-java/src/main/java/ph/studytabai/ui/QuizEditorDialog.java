@@ -6,7 +6,7 @@ import ph.studytabai.model.*;
 import javax.swing.*;
 import java.awt.*;
 
-/** Manual quiz editor: add, edit, reorder, delete questions. Nothing is saved until "Save & close". */
+/** Manual quiz editor: add, edit, reorder, delete questions. Nothing is saved until "Save & Close". */
 public final class QuizEditorDialog extends JDialog {
     private final AppContext ctx;
     private final Quiz quiz;
@@ -35,17 +35,17 @@ public final class QuizEditorDialog extends JDialog {
         JPanel north = new JPanel(new BorderLayout());
         north.add(Ui.labeled("Quiz title", title), BorderLayout.CENTER);
         JPanel side = new JPanel(new GridLayout(0, 1, 4, 4));
-        side.add(Ui.button("Add multiple choice", () -> add("MCQ")));
+        side.add(Ui.button("Add Multiple Choice", () -> add("MCQ")));
         side.add(Ui.button("Add true / false", () -> add("TF")));
-        side.add(Ui.button("Add short answer", () -> add("SHORT")));
-        side.add(Ui.button("Edit selected", this::edit));
-        side.add(Ui.button("Move up", () -> move(-1)));
-        side.add(Ui.button("Move down", () -> move(1)));
-        side.add(Ui.button("Delete selected", this::delete));
+        side.add(Ui.button("Add Short Answer", () -> add("SHORT")));
+        side.add(Ui.button("Edit Selected", this::edit));
+        side.add(Ui.button("Move Up", () -> move(-1)));
+        side.add(Ui.button("Move Down", () -> move(1)));
+        side.add(Ui.button("Delete Selected", this::delete));
         JPanel sideWrap = new JPanel(new BorderLayout());
         sideWrap.add(side, BorderLayout.NORTH);
 
-        JPanel bottom = Ui.flow(Ui.button("Save & close", this::saveAndClose), Ui.button("Close without saving", this::dispose));
+        JPanel bottom = Ui.flow(Ui.button("Save & Close", this::saveAndClose), Ui.button("Close Without Saving", this::dispose));
         JPanel p = new JPanel(new BorderLayout(8, 8));
         p.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
         p.add(north, BorderLayout.NORTH);
