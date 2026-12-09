@@ -278,6 +278,6 @@ Created by:
 
 | Member Name | Role | Github |
 |-------------|------|--------|
-| Andrea Keisha To Chip | *(add role)* | *(add link)* |
-| Enoch Matugas | *(add role)* | *(add link)* |
-| Khugo Sebastian Auditor | *(add role)* | *(add link)* |
+| Khugo Sebastian E. Auditor | UI/UX Designer and CI/CD Manager | <https://github.com/khus13> |
+| Enoch T. Matugas | API Integration & Testing | <https://github.com/Herondonor> |
+| Andrea Keisha L. To Chip | Project Manager & Database Architect | <https://github.com/ShadowZarina> |
